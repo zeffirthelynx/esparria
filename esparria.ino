@@ -99,8 +99,7 @@ void setup() {
   worldgen(12345);
 }
 
-void loop() {
-  // 1. Читаем джойстик
+void loop() 
   int joyX = analogRead(PIN_JOY_X);
   int joyY = analogRead(PIN_JOY_Y);
   bool btnJump = (digitalRead(PIN_JOY_SW) == LOW);
