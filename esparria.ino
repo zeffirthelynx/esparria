@@ -8,13 +8,14 @@ const int block_size = 15;
 const int world_h = 32;
 const int world_w = 256;
 uint8_t world[world_w * world_h];
-
 const int PIN_JOY_X  = 34;
 const int PIN_JOY_Y  = 35;
 const int PIN_JOY_SW = 33;
-
-int16_t player_x = 0;
-int16_t player_y = 0;
+int16_t px = 10 * block_size; 
+int16_t py = 0;
+int16_t vx = 0;
+int16_t vy = 0;
+bool onGround = false; 
 
 constexpr uint16_t rgb565(uint8_t r, uint8_t g, uint8_t b) {
   return ((r & 0xF8) << 8) | ((g & 0xFC) << 3) | (b >> 3);
@@ -27,7 +28,7 @@ constexpr uint16_t color_stone  = rgb565(110, 110, 110);
 void worldgen(uint16_t seed) {
   for (uint16_t x = 0; x < world_w; x++) {
     uint8_t n = inoise8(x * 18 + seed);
-    uint16_t ground_y = map(n, 0, 255, 4, 12);
+    uint16_t ground_y = map(n, 0, 255, 6, 16);
 
     for (uint16_t y = 0; y < world_h; y++) {
       if (y < ground_y)          world[y * world_w + x] = 0;
@@ -38,49 +39,100 @@ void worldgen(uint16_t seed) {
   } 
 }
 
+uint8_t getcell(int16_t x, int16_t y) {
+  if (x < 0 || x >= world_w || y < 0 || y >= world_h) return 3;
+  return world[y * world_w + x];
+}
+
+void updatePhysics() {
+
+  px += vx;
+  int16_t cx = (px + 7) / block_size;
+  int16_t cy = (py + 7) / block_size;
+
+  for (int16_t y = cy - 1; y <= cy + 1; y++) {
+    for (int16_t x = cx - 1; x <= cx + 1; x++) {
+      if (getcell(x, y) != 0) {
+        int16_t bx = x * block_size;
+        int16_t by = y * block_size;
+        if (abs(px - bx) < block_size && abs(py - by) < block_size) {
+          if (vx > 0) px = bx - block_size; 
+          if (vx < 0) px = bx + block_size; 
+        }
+      }
+    }
+  }
+
+
+  py += vy;
+  onGround = false;
+  cx = (px + 7) / block_size;
+  cy = (py + 7) / block_size;
+
+  for (int16_t y = cy - 1; y <= cy + 1; y++) {
+    for (int16_t x = cx - 1; x <= cx + 1; x++) {
+      if (getcell(x, y) != 0) {
+        int16_t bx = x * block_size;
+        int16_t by = y * block_size;
+        if (abs(px - bx) < block_size && abs(py - by) < block_size) {
+          if (vy > 0) {
+            py = by - block_size;
+            vy = 0;
+            onGround = true;
+          } else if (vy < 0) { 
+            py = by + block_size;
+            vy = 0;
+          }
+        }
+      }
+    }
+  }
+}
+
 void setup() {
   tft.init(); 
   tft.setRotation(1);
   tft.fillScreen(TFT_BLACK);
   spr.createSprite(240, 135);
 
-  pinMode(PIN_JOY_SW, INPUT_PULLUP); 
-  
-  worldgen(12345); 
-}
-
-uint8_t getcell(uint16_t x, uint16_t y) {
-  return world[y * world_w + x];
+  pinMode(PIN_JOY_SW, INPUT_PULLUP);
+  worldgen(12345);
 }
 
 void loop() {
-  spr.fillSprite(TFT_BLACK);
-
-
+  // 1. Читаем джойстик
   int joyX = analogRead(PIN_JOY_X);
   int joyY = analogRead(PIN_JOY_Y);
-  bool btnPressed = (digitalRead(PIN_JOY_SW) == LOW);
+  bool btnJump = (digitalRead(PIN_JOY_SW) == LOW);
 
+  vx = 0;
+  if (joyX < 1200)      vx = -3; 
+  else if (joyX > 2800) vx = 3;  
 
-  if (joyX < 1200)      player_x += 4; 
-  else if (joyX > 2800) player_x -= 4; 
-
-  if (joyY < 1200)      player_y += 4;
-  else if (joyY > 2800) player_y -= 4; 
-
-
-  if (btnPressed) {
-    player_x = 0;
-    player_y = 0;
+  if ((joyY < 1200 || btnJump) && onGround) {
+    vy = -9;
   }
 
+
+  vy += 1;
+  if (vy > 10) vy = 10;
+
+  updatePhysics();
+
+
+  int16_t cam_x = px - 112;
+  int16_t cam_y = py - 60;
+
+
+  spr.fillSprite(TFT_BLACK);
+
   for (uint16_t y = 0; y < world_h; y++) {
-    int16_t screen_y = y * block_size + player_y;
+    int16_t screen_y = y * block_size - cam_y;
     if (screen_y < -block_size || screen_y > 135) continue;
 
     for (uint16_t x = 0; x < world_w; x++) {
-      int16_t screen_x = x * block_size + player_x;
-      if (screen_x < -block_size || screen_x > 240) continue; 
+      int16_t screen_x = x * block_size - cam_x;
+      if (screen_x < -block_size || screen_x > 240) continue;
 
       uint8_t cell = getcell(x, y);
       if (cell == 0) continue;
@@ -96,5 +148,5 @@ void loop() {
   spr.fillRect(112, 60, block_size, block_size, color_player);
 
   spr.pushSprite(0, 0);
-  delay(30);
+  delay(25);
 }
