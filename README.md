@@ -2,5 +2,18 @@
 terraria-like demake on esp 32
 
 # requirements
-FastLED for perlin noise and world generation
-TFT_eSPI for rendering game world and controlling screen
+You need to **install this libraries:**
+ - `FastLED` for perlin noise and world generation
+ - `TFT_eSPI` for rendering game world and controlling screen
+
+# controls and settings
+
+Joystick **pins** can be controlled in
+
+    const int PIN_JOY_X  = 34;
+    const int PIN_JOY_Y  = 35;
+    const int PIN_JOY_SW = 33;
+
+World gen **seed** can be changed in `void setup()`:
+
+     worldgen(12345);
