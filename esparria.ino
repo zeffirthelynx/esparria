@@ -12,7 +12,8 @@ uint8_t world[world_w * world_h];
 const int PIN_JOY_X  = 34;
 const int PIN_JOY_Y  = 35;
 const int PIN_JOY_SW = 33;
-const int PIN_BTN_TP = 26;
+const int PIN_BTN_Place = 26;
+const int PIN_BTN_Remove = 27;
 int8_t last_dir_x = 1;
 int8_t last_dir_y = 0;
 int16_t px = 10 * block_size;
@@ -47,7 +48,10 @@ uint8_t getcell(int16_t x, int16_t y) {
   if (x < 0 || x >= world_w || y < 0 || y >= world_h) return 3;
   return world[y * world_w + x];
 }
-
+void setcell(int16_t x, int16_t y, int8_t block) {
+  if (x < 0 || x >= world_w || y < 0 || y >= world_h) return;
+   world[y * world_w + x] = block;
+}
 void updatePhysics() {
   px += vx;
   int16_t cx = (px + 7) / block_size;
@@ -98,8 +102,8 @@ void setup() {
   spr.createSprite(240, 135);
 
   pinMode(PIN_JOY_SW, INPUT_PULLUP);
-  pinMode(PIN_BTN_TP, INPUT_PULLUP);
-
+  pinMode(PIN_BTN_Place, INPUT_PULLUP);
+  pinMode(PIN_BTN_Remove, INPUT_PULLUP);
   worldgen(12345);
 }
 
@@ -107,13 +111,18 @@ void loop() {
   int rawX = analogRead(PIN_JOY_X);
   int rawY = analogRead(PIN_JOY_Y);
   bool btnJump = (digitalRead(PIN_JOY_SW) == LOW);
-  bool btnTeleport = (digitalRead(PIN_BTN_TP) == LOW);
+  bool btnPlace = (digitalRead(PIN_BTN_Place) == LOW);
+  bool btnRemove = (digitalRead(PIN_BTN_Remove) == LOW);
 
-  if (btnTeleport) {
-    px = 10 * block_size;
-    py = 0;
-    vx = 0;
-    vy = 0;
+  if (btnPlace) {
+    int16_t cx = (px + 7) / block_size;
+  int16_t cy = (py + 7) / block_size;
+   setcell(cx + last_dir_x, cy + last_dir_y, 3);
+  }
+  if (btnRemove) {
+    int16_t cx = (px + 7) / block_size;
+  int16_t cy = (py + 7) / block_size;
+   setcell(cx + last_dir_x, cy + last_dir_y, 0);
   }
 
   vx = 0;
@@ -123,10 +132,12 @@ void loop() {
   } else if (rawY > 2800) {
     vx = -3;
     last_dir_x = -1;
+    last_dir_y = 0;
   }
 
   if ((rawX < 1200 || btnJump) && onGround) {
     vy = -9;
+    last_dir_y = -1; 
     last_dir_y = 0;
   }
 
