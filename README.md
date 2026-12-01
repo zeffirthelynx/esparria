@@ -16,9 +16,9 @@ Joystick **pins** can be controlled in
     const int PIN_JOY_Y  = 35;
     const int PIN_JOY_SW = 33;
 
-World gen **seed** can be changed in `void setup()`:
-
-     worldgen(12345);
+World gen **seed** can be changed in  
+`const int seed = 15`
+     
 Button **pins** can be changed in 
 
   
