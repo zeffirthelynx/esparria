@@ -1,4 +1,6 @@
 # esparria
+<img width="1728" height="985" alt="5222210444578203964" src="https://github.com/user-attachments/assets/8fcc3c48-0207-4d16-84fe-4b2aee812e37" />
+
 terraria-like demake on esp 32
 
 # requirements
