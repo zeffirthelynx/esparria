@@ -14,6 +14,9 @@ const int PIN_JOY_Y  = 35;
 const int PIN_JOY_SW = 33;
 const int PIN_BTN_Place = 26;
 const int PIN_BTN_Remove = 27;
+const int PIN_BTN_Swap = 25;
+int8_t selected_block_id = 1;
+const int max_blocks = 3;
 int8_t last_dir_x = 1;
 int8_t last_dir_y = 0;
 int16_t px = 10 * block_size;
@@ -21,6 +24,7 @@ int16_t py = 0;
 int16_t vx = 0;
 int16_t vy = 0;
 bool onGround = false;
+bool lastSwapState = false;
 
 constexpr uint16_t rgb565(uint8_t r, uint8_t g, uint8_t b) {
   return ((r & 0xF8) << 8) | ((g & 0xFC) << 3) | (b >> 3);
@@ -104,26 +108,39 @@ void setup() {
   pinMode(PIN_JOY_SW, INPUT_PULLUP);
   pinMode(PIN_BTN_Place, INPUT_PULLUP);
   pinMode(PIN_BTN_Remove, INPUT_PULLUP);
+   pinMode(PIN_BTN_Swap, INPUT_PULLUP);
   worldgen(12345);
 }
 
-void loop() {
+void loop() { 
+
+
   int rawX = analogRead(PIN_JOY_X);
   int rawY = analogRead(PIN_JOY_Y);
   bool btnJump = (digitalRead(PIN_JOY_SW) == LOW);
   bool btnPlace = (digitalRead(PIN_BTN_Place) == LOW);
   bool btnRemove = (digitalRead(PIN_BTN_Remove) == LOW);
+  bool btnSwap = (digitalRead(PIN_BTN_Swap) == LOW);
+  uint16_t testColor = TFT_RED;
 
   if (btnPlace) {
     int16_t cx = (px + 7) / block_size;
   int16_t cy = (py + 7) / block_size;
-   setcell(cx + last_dir_x, cy + last_dir_y, 3);
+   setcell(cx + last_dir_x, cy + last_dir_y, selected_block_id);
   }
   if (btnRemove) {
     int16_t cx = (px + 7) / block_size;
   int16_t cy = (py + 7) / block_size;
    setcell(cx + last_dir_x, cy + last_dir_y, 0);
   }
+ if (btnSwap && !lastSwapState) {
+  if (selected_block_id < max_blocks) {
+    selected_block_id++;
+  } else {
+    selected_block_id = 1;
+  }
+}
+lastSwapState = btnSwap;
 
   vx = 0;
   if (rawY < 1200) {
