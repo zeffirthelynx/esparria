@@ -4,6 +4,8 @@
 TFT_eSPI tft = TFT_eSPI();
 TFT_eSprite spr = TFT_eSprite(&tft);
 
+const int seed = 15;
+
 const int block_size = 15;
 const int world_h = 32;
 const int world_w = 256;
@@ -29,11 +31,12 @@ bool lastSwapState = false;
 constexpr uint16_t rgb565(uint8_t r, uint8_t g, uint8_t b) {
   return ((r & 0xF8) << 8) | ((g & 0xFC) << 3) | (b >> 3);
 }
-constexpr uint16_t color_grass  = rgb565(10, 255, 10);
+constexpr uint16_t color_grass  = rgb565(49, 145, 19);
 constexpr uint16_t color_player = rgb565(10, 25, 240);
 constexpr uint16_t color_dirt   = rgb565(59, 42, 34);
 constexpr uint16_t color_stone  = rgb565(110, 110, 110);
 constexpr uint16_t color_yellow  = rgb565(110, 110, 11);
+constexpr uint16_t color_sky  = rgb565(181, 255, 251);
 void worldgen(uint16_t seed) {
   for (uint16_t x = 0; x < world_w; x++) {
     uint8_t n = inoise8(x * 18 + seed);
@@ -100,6 +103,8 @@ void updatePhysics() {
 }
 
 void setup() {
+  pinMode(13, OUTPUT);
+
   tft.init(); 
   tft.setRotation(1);
   tft.fillScreen(TFT_BLACK);
@@ -109,7 +114,10 @@ void setup() {
   pinMode(PIN_BTN_Place, INPUT_PULLUP);
   pinMode(PIN_BTN_Remove, INPUT_PULLUP);
    pinMode(PIN_BTN_Swap, INPUT_PULLUP);
-  worldgen(12345);
+   digitalWrite(13, HIGH);
+   delay(500);
+  worldgen(seed);
+digitalWrite(13, LOW); 
 }
 
 void loop() { 
@@ -166,7 +174,7 @@ lastSwapState = btnSwap;
   int16_t cam_x = px - 112;
   int16_t cam_y = py - 60;
 
-  spr.fillSprite(TFT_BLACK);
+  spr.fillSprite(color_sky);
 
   for (uint16_t y = 0; y < world_h; y++) {
     int16_t screen_y = y * block_size - cam_y;
