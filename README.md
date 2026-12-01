@@ -17,3 +17,10 @@ Joystick **pins** can be controlled in
 World gen **seed** can be changed in `void setup()`:
 
      worldgen(12345);
+Button **pins** can be changed in 
+
+  
+
+    const int PIN_BTN_Place = 26;
+    const int PIN_BTN_Remove = 27;
+
