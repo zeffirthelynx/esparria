@@ -35,7 +35,7 @@ constexpr uint16_t color_grass  = rgb565(49, 145, 19);
 constexpr uint16_t color_player = rgb565(10, 25, 240);
 constexpr uint16_t color_dirt   = rgb565(59, 42, 34);
 constexpr uint16_t color_stone  = rgb565(110, 110, 110);
-constexpr uint16_t color_yellow  = rgb565(110, 110, 11);
+constexpr uint16_t color_yellow  = rgb565(220,220, 11);
 constexpr uint16_t color_sky  = rgb565(181, 255, 251);
 void worldgen(uint16_t seed) {
   for (uint16_t x = 0; x < world_w; x++) {
@@ -154,16 +154,21 @@ lastSwapState = btnSwap;
   if (rawY < 1200) {
     vx = 3;
     last_dir_x = 1;
+    last_dir_y = 0;
   } else if (rawY > 2800) {
     vx = -3;
     last_dir_x = -1;
     last_dir_y = 0;
+  } else if (rawX < 1200) {
+    last_dir_x = 0;
+    last_dir_y = -1;
+  } else if (rawX > 2800) {
+    last_dir_x = 0;
+    last_dir_y = 1;
   }
 
   if ((rawX < 1200 || btnJump) && onGround) {
     vy = -9;
-    last_dir_y = -1; 
-    last_dir_y = 0;
   }
 
   vy += 1;
