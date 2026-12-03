@@ -3,6 +3,7 @@
 
 TFT_eSPI tft = TFT_eSPI();
 TFT_eSprite spr = TFT_eSprite(&tft);
+TFT_eSprite player_spr = TFT_eSprite(&tft);
 
 const int seed = 15;
 
@@ -121,7 +122,9 @@ void updatePhysics() {
 
 void setup() {
   pinMode(13, OUTPUT);
-  
+  player_spr.createSprite(15, 15);
+
+player_spr.pushImage(0, 0, 15, 15, zeffirka);
   tft.init(); 
   tft.setRotation(1);
   tft.fillScreen(TFT_BLACK);
@@ -221,7 +224,8 @@ lastSwapState = btnSwap;
   int16_t csx = cx * block_size - cam_x + last_dir_x * block_size;
   int16_t csy = cy * block_size - cam_y + last_dir_y * block_size;
   spr.fillRect(csx, csy, block_size, block_size, color_yellow);
-  spr.pushImage(112, 60, 15, 15, (uint16_t*)zeffirka, 0x0000);
+  player_spr.pushToSprite(&spr, 112, 60, 0x0000);
+
   spr.pushSprite(0, 0);
   delay(25);
 }
