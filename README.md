@@ -8,6 +8,8 @@ You need to **install this libraries:**
  - `FastLED` for perlin noise and world generation
  - `TFT_eSPI` for rendering game world and controlling screen
 
+# arduino-cli building 
+   `arduino-cli compile --upload -p /dev/ttyUSB0 --fqbn esp32:esp32:esp32doit-devkit-v1 ~/Arduino/esparria`
 # controls and settings
 
 Joystick **pins** can be controlled in
