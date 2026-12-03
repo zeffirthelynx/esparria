@@ -26,3 +26,5 @@ Button **pins** can be changed in
     const int PIN_BTN_Place = 26;
     const int PIN_BTN_Remove = 27;
     const int PIN_BTN_Swap = 25;
+# thanks
+inty for zeffirka sprite
