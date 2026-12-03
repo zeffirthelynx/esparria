@@ -28,3 +28,5 @@ Button **pins** can be changed in
     const int PIN_BTN_Swap = 25;
 # thanks
 inty for zeffirka sprite
+[![CC BY-NC-SA 4.0](https://creativecommons.org/wp-content/themes/vocabulary-theme/vocabulary/svg/cc/license_badges/big/by_nc_sa.svg)](https://creativecommons.org)
+
