@@ -19,7 +19,7 @@ const int PIN_BTN_Place = 26;
 const int PIN_BTN_Remove = 27;
 const int PIN_BTN_Swap = 25;
 int8_t selected_block_id = 1;
-const int max_blocks = 3;
+const int max_blocks = 6;
 int8_t last_dir_x = 1;
 int8_t last_dir_y = 0;
 int16_t px = 10 * block_size;
@@ -52,21 +52,56 @@ constexpr uint16_t rgb565(uint8_t r, uint8_t g, uint8_t b) {
 constexpr uint16_t color_grass  = rgb565(49, 145, 19);
 constexpr uint16_t color_player = rgb565(10, 25, 240);
 constexpr uint16_t color_dirt   = rgb565(59, 42, 34);
+constexpr uint16_t color_wood   = rgb565(138, 92, 69);
+constexpr uint16_t color_leaf   = rgb565(14, 71, 30);
 constexpr uint16_t color_stone  = rgb565(110, 110, 110);
 constexpr uint16_t color_yellow  = rgb565(220,220, 11);
 constexpr uint16_t color_sky  = rgb565(181, 255, 251);
+constexpr uint16_t color_orange  = rgb565(227, 110, 14);
 void worldgen(uint16_t seed) {
+  randomSeed(seed);
   for (uint16_t x = 0; x < world_w; x++) {
     uint8_t n = inoise8(x * 18 + seed);
     uint16_t ground_y = map(n, 0, 255, 6, 16);
 
-    for (uint16_t y = 0; y < world_h; y++) {
-      if (y < ground_y)          world[y * world_w + x] = 0;
-      else if (y == ground_y)    world[y * world_w + x] = 1;
-      else if (y < ground_y + 4) world[y * world_w + x] = 2;
-      else                       world[y * world_w + x] = 3;
+for (uint16_t y = 0; y < world_h; y++) {
+  if (y < ground_y) {
+    world[y * world_w + x] = 0;
+  } else if (y == ground_y) {
+    world[y * world_w + x] = 1;
+    if (random(100) < 15) {
+      settree(x, y - 1);
     }
+  } else if (y < ground_y + 4) {
+    world[y * world_w + x] = 2;
+  } else {
+    world[y * world_w + x] = 3;
+  }
+}
+
   } 
+}
+
+void settree(int16_t x, int16_t y) {
+  if ((getcell(x-1, y+1)!=1) and (getcell(x-1, y+1)!=2))  {setcell (x-1, y+1, 4);}
+  if ((getcell(x-1, y+2)!=1) and (getcell(x-1, y+2)!=2)) {setcell (x-1, y+2, 4);}
+  setcell(x - 1, y, 4);
+  setcell(x - 1, y - 1, 4);
+  setcell(x - 1, y - 2, 4);
+  setcell(x - 1, y - 3, 4);
+  setcell(x - 1, y - 4, 4);
+
+  setcell(x - 2, y - 5, 5);
+  setcell(x - 1, y - 5, 5);
+  setcell(x,     y - 5, 5);
+
+  setcell(x - 2, y - 6, 5);
+  setcell(x - 1, y - 6, 5);
+  setcell(x,     y - 6, 5);
+
+  setcell(x - 2, y - 7, 5);
+  setcell(x - 1, y - 7, 5);
+  setcell(x,     y - 7, 5);
 }
 
 uint8_t getcell(int16_t x, int16_t y) {
@@ -215,7 +250,10 @@ lastSwapState = btnSwap;
       uint16_t color = color_stone;
       if (cell == 1) color = color_grass;
       else if (cell == 2) color = color_dirt;
-
+      else if (cell == 3) color = color_stone;
+      else if (cell == 4) color = color_wood;
+      else if (cell == 5) color = color_leaf;
+      else if (cell == 6) color = color_orange;
       spr.fillRect(screen_x, screen_y, block_size, block_size, color);
     }
   }
